@@ -1,0 +1,3 @@
+# Laptop host script dependencies.
+# Only the BLE transport needs a package; the WiFi transport uses the stdlib.
+bleak>=0.21,<1.0
