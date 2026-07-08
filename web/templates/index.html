@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>HAVEN</title>
+  <style>
+    :root{
+      --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+      --brand:#0d9488; --brand-d:#0f766e; --accent:#10b981; --danger:#ef4444;
+      --shadow:0 6px 24px rgba(15,23,42,.08);
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;height:100%}
+    body{
+      font:16px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      color:var(--ink); background:var(--bg);
+      display:flex; justify-content:center;
+    }
+    .app{width:100%; max-width:480px; min-height:100dvh; display:flex; flex-direction:column;
+         background:var(--bg);}
+    .main{flex:1; display:flex; flex-direction:column; min-height:0;}
+    .side{display:flex; flex-direction:column;}
+    .chat{flex:1; display:flex; flex-direction:column; min-height:0;}
+    /* Desktop: a real website (two columns), not a phone strip */
+    @media(min-width:760px){
+      body{align-items:flex-start; padding:28px 18px;}
+      .app{max-width:1040px; min-height:auto; height:calc(100dvh - 56px);
+           border-radius:24px; overflow:hidden; border:1px solid var(--line); box-shadow:var(--shadow);}
+      header{border-radius:0;}
+      .main{flex-direction:row;}
+      .side{width:340px; border-right:1px solid var(--line); overflow-y:auto;}
+      .chips{flex-wrap:wrap; overflow:visible; padding-bottom:14px;}
+      .chat{min-width:0;}
+      #log{padding:18px 22px;}
+      .bar{padding:14px 18px;}
+    }
+    /* header */
+    header{position:sticky; top:0; z-index:5; padding:14px 16px calc(10px + env(safe-area-inset-top));
+      background:linear-gradient(135deg,var(--brand),var(--brand-d)); color:#fff;
+      border-bottom-left-radius:20px; border-bottom-right-radius:20px; box-shadow:var(--shadow);}
+    .top{display:flex; align-items:center; justify-content:space-between; gap:8px}
+    .brand{font-weight:800; font-size:20px; letter-spacing:.3px; display:flex; align-items:center; gap:8px}
+    .brand .dot{width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.25)}
+    .hbtns{display:flex; gap:8px; align-items:center}
+    .icon{appearance:none;border:0;background:rgba(255,255,255,.18);color:#fff;width:40px;height:40px;
+      border-radius:12px;font-size:18px;display:grid;place-items:center;cursor:pointer}
+    .icon.on{background:#fff;color:var(--brand-d)}
+    select{appearance:none;border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:12px;
+      padding:9px 12px;font-size:14px;font-weight:600;cursor:pointer}
+    select option{color:#0f172a}
+    .loc{margin-top:10px;display:inline-flex;align-items:center;gap:6px;font-size:13px;
+      background:rgba(255,255,255,.16);padding:6px 10px;border-radius:999px;cursor:pointer}
+    /* balance */
+    .balance{margin:14px 16px 6px;background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+    .balance .lbl{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:8px}
+    .balance .amt{font-size:32px;font-weight:800;margin-top:2px}
+    .pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+    .pill.ok{background:#dcfce7;color:#15803d}
+    .pill.bad{background:#fee2e2;color:#b91c1c}
+    /* chips */
+    .chips{display:flex;gap:8px;overflow-x:auto;padding:8px 16px 4px;scrollbar-width:none}
+    .chips::-webkit-scrollbar{display:none}
+    .chip{flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-radius:999px;
+      padding:9px 14px;font-size:14px;font-weight:600;color:var(--brand-d);cursor:pointer;box-shadow:var(--shadow)}
+    /* chat */
+    #log{flex:1;overflow-y:auto;padding:10px 16px 6px;display:flex;flex-direction:column;gap:10px}
+    .msg{max-width:86%;padding:11px 14px;border-radius:18px;white-space:pre-wrap;box-shadow:var(--shadow);
+      animation:pop .15s ease}
+    @keyframes pop{from{transform:translateY(4px);opacity:.4}to{transform:none;opacity:1}}
+    .me{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:6px}
+    .bot{align-self:flex-start;background:var(--card);border-bottom-left-radius:6px}
+    .bot.typing{color:var(--muted)}
+    /* input bar */
+    .bar{position:sticky;bottom:0;display:flex;gap:8px;align-items:flex-end;
+      padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:var(--bg)}
+    textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:18px;padding:12px 14px;
+      font-size:16px;background:var(--card);max-height:120px;box-shadow:var(--shadow)}
+    .send,.mic{flex:0 0 auto;width:48px;height:48px;border:0;border-radius:50%;font-size:20px;cursor:pointer;
+      display:grid;place-items:center;box-shadow:var(--shadow)}
+    .send{background:var(--brand);color:#fff}
+    .mic{background:var(--card);color:var(--ink)}
+    .mic.live{background:var(--danger);color:#fff;animation:pulse 1s infinite}
+    .mic[disabled]{opacity:.4}
+    @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.5)}50%{box-shadow:0 0 0 8px rgba(239,68,68,0)}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="top">
+      <div class="brand"><span class="dot"></span> HAVEN</div>
+      <div class="hbtns">
+        <button class="icon" id="speak" title="Read replies aloud">🔈</button>
+        <select id="lang" aria-label="Language">
+          <option value="en-US">English</option>
+          <option value="es-ES">Español</option>
+          <option value="zh-CN">中文</option>
+          <option value="vi-VN">Tiếng Việt</option>
+          <option value="fil-PH">Tagalog</option>
+        </select>
+      </div>
+    </div>
+    <div class="loc" id="loc" role="button">📍 <span id="locTxt">Locating…</span></div>
+  </header>
+
+  <div class="main">
+    <aside class="side">
+      <div class="balance">
+        <div class="lbl"><span id="balLbl">Food-stamp balance</span> <span id="badge" class="pill bad">…</span></div>
+        <div class="amt" id="amt">—</div>
+      </div>
+      <div class="chips" id="chips"></div>
+    </aside>
+    <section class="chat">
+      <div id="log"></div>
+      <div class="bar">
+        <button class="mic" id="mic" title="Speak">🎤</button>
+        <textarea id="t" rows="1" placeholder="…"></textarea>
+        <button class="send" id="send" title="Send">➤</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+// ---- localized UI strings -------------------------------------------------
+const STRINGS = {
+  en:{ph:"Ask for help finding a place…",bal:"Food-stamp balance",listen:"Listening…",
+    locOn:"Location on",locOff:"Tap to share location",locWait:"Locating…",
+    chips:[["Sleep tonight","Where can I sleep tonight?"],["Free meal","Where can I get a free hot meal right now?"],
+      ["Use my balance","Where can I use my EBT balance?"],["See a doctor","I need a free doctor. Where can I go?"],
+      ["Shower & laundry","Where can I shower and do laundry?"]]},
+  es:{ph:"Pide ayuda para encontrar un lugar…",bal:"Saldo de cupones de comida",listen:"Escuchando…",
+    locOn:"Ubicación activada",locOff:"Toca para compartir ubicación",locWait:"Localizando…",
+    chips:[["Dónde dormir","¿Dónde puedo dormir esta noche?"],["Comida gratis","¿Dónde hay comida caliente gratis ahora?"],
+      ["Usar mi saldo","¿Dónde puedo usar mi saldo EBT?"],["Ver a un médico","Necesito un médico gratis, ¿a dónde voy?"],
+      ["Ducha y lavandería","¿Dónde puedo ducharme y lavar ropa?"]]},
+  zh:{ph:"请求帮助寻找地点…",bal:"食品券余额",listen:"正在聆听…",
+    locOn:"已开启定位",locOff:"点击共享位置",locWait:"定位中…",
+    chips:[["今晚睡哪","我今晚可以在哪里睡觉？"],["免费餐","现在哪里有免费热饭？"],
+      ["使用余额","我可以在哪里使用我的EBT余额？"],["看医生","我需要免费看医生，去哪里？"],
+      ["洗澡洗衣","我可以在哪里洗澡和洗衣服？"]]},
+  vi:{ph:"Nhờ giúp tìm một nơi…",bal:"Số dư phiếu thực phẩm",listen:"Đang nghe…",
+    locOn:"Đã bật vị trí",locOff:"Chạm để chia sẻ vị trí",locWait:"Đang định vị…",
+    chips:[["Ngủ tối nay","Tối nay tôi có thể ngủ ở đâu?"],["Bữa ăn miễn phí","Bây giờ có bữa ăn nóng miễn phí ở đâu?"],
+      ["Dùng số dư","Tôi có thể dùng số dư EBT ở đâu?"],["Gặp bác sĩ","Tôi cần bác sĩ miễn phí, đi đâu?"],
+      ["Tắm & giặt","Tôi có thể tắm và giặt đồ ở đâu?"]]},
+  fil:{ph:"Humingi ng tulong maghanap ng lugar…",bal:"Balanse ng food stamp",listen:"Nakikinig…",
+    locOn:"Naka-on ang lokasyon",locOff:"Pindutin para ibahagi ang lokasyon",locWait:"Hinahanap ang lokasyon…",
+    chips:[["Saan matutulog","Saan ako pwedeng matulog ngayong gabi?"],["Libreng pagkain","Saan may libreng mainit na pagkain ngayon?"],
+      ["Gamitin balanse","Saan ko pwedeng gamitin ang EBT ko?"],["Magpatingin","Kailangan ko ng libreng doktor, saan?"],
+      ["Maligo & labada","Saan ako pwedeng maligo at maglaba?"]]},
+};
+const $ = id => document.getElementById(id);
+const langSel = $("lang"), log = $("log");
+const qs = new URLSearchParams(location.search);
+const token = { id: qs.get("id"), b: qs.get("b"), s: qs.get("s") };
+let history = [], geo = null, speakOn = false;
+
+const base = () => langSel.value.split("-")[0];
+const L = () => STRINGS[base()] || STRINGS.en;
+
+function applyLang(){
+  const s = L();
+  $("t").placeholder = s.ph;
+  $("balLbl").textContent = s.bal;
+  const c = $("chips"); c.innerHTML = "";
+  s.chips.forEach(([label,q])=>{
+    const b = document.createElement("button"); b.className="chip"; b.textContent=label;
+    b.onclick = ()=>send(q); c.appendChild(b);
+  });
+  $("locTxt").textContent = geo ? s.locOn : (geoTried ? s.locOff : s.locWait);
+  document.documentElement.lang = base();
+}
+langSel.onchange = applyLang;
+
+// ---- geolocation (use the computer/phone GPS) ----------------------------
+let geoTried = false;
+function getLocation(){
+  if(!navigator.geolocation){ geoTried=true; applyLang(); return; }
+  $("locTxt").textContent = L().locWait;
+  navigator.geolocation.getCurrentPosition(
+    p => { geo = { lat:p.coords.latitude, lon:p.coords.longitude }; geoTried=true; applyLang(); },
+    _ => { geo=null; geoTried=true; applyLang(); },
+    { enableHighAccuracy:true, timeout:8000, maximumAge:60000 }
+  );
+}
+$("loc").onclick = getLocation;
+
+// ---- token verify + balance ----------------------------------------------
+(async function(){
+  const badge=$("badge"), amt=$("amt");
+  if(!token.id){ badge.textContent="demo"; amt.textContent="$0.00"; return; }
+  try{
+    const d = await (await fetch(`/api/verify?id=${encodeURIComponent(token.id)}&b=${encodeURIComponent(token.b)}&s=${encodeURIComponent(token.s)}`)).json();
+    if(d.valid){ badge.textContent="verified"; badge.className="pill ok"; amt.textContent="$"+d.balance.toFixed(2); }
+    else{ badge.textContent="invalid"; badge.className="pill bad"; amt.textContent="$0.00"; }
+  }catch{ badge.textContent="offline"; }
+})();
+
+// ---- chat -----------------------------------------------------------------
+function bubble(cls, text){ const d=document.createElement("div"); d.className="msg "+cls; d.textContent=text;
+  log.appendChild(d); log.scrollTop=log.scrollHeight; return d; }
+
+async function send(text){
+  text=(text||"").trim(); if(!text) return;
+  bubble("me", text); history.push({role:"user",content:text});
+  const out = bubble("bot typing","…"); let acc="";
+  try{
+    const body = { messages:history, lang:langSel.value, token };
+    if(geo){ body.lat=geo.lat; body.lon=geo.lon; }
+    const r = await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const rd=r.body.getReader(), dec=new TextDecoder(); out.classList.remove("typing"); out.textContent="";
+    while(true){ const {value,done}=await rd.read(); if(done)break;
+      acc+=dec.decode(value,{stream:true}); out.textContent=acc; log.scrollTop=log.scrollHeight; }
+  }catch{ acc="Sorry — I can't reach the assistant right now."; out.textContent=acc; }
+  history.push({role:"assistant",content:acc});
+  if(speakOn) speak(acc);
+}
+$("send").onclick=()=>{ const t=$("t"); const v=t.value; t.value=""; t.style.height="auto"; send(v); };
+$("t").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); $("send").click(); }});
+$("t").addEventListener("input",e=>{ e.target.style.height="auto"; e.target.style.height=e.target.scrollHeight+"px"; });
+
+// ---- voice OUTPUT (read replies aloud) -----------------------------------
+function speak(text){ if(!window.speechSynthesis||!text) return;
+  const u=new SpeechSynthesisUtterance(text); u.lang=langSel.value; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+$("speak").onclick=function(){ speakOn=!speakOn; this.classList.toggle("on",speakOn); this.textContent=speakOn?"🔊":"🔈";
+  if(speakOn && history.length){ const last=[...history].reverse().find(m=>m.role==="assistant"); if(last) speak(last.content); } };
+
+// ---- voice INPUT (tap to talk) -------------------------------------------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const mic = $("mic");
+if(SR){
+  let rec=null, live=false;
+  mic.onclick=()=>{
+    if(live){ rec && rec.stop(); return; }
+    rec=new SR(); rec.lang=langSel.value; rec.interimResults=true; rec.maxAlternatives=1;
+    let finalT="";
+    rec.onstart=()=>{ live=true; mic.classList.add("live"); $("t").placeholder=L().listen; };
+    rec.onresult=e=>{ let interim=""; for(let i=e.resultIndex;i<e.results.length;i++){
+        const r=e.results[i]; if(r.isFinal) finalT+=r[0].transcript; else interim+=r[0].transcript; }
+      $("t").value = finalT||interim; };
+    rec.onerror=e=>{ bubble("bot", "🎤 "+(e.error==="not-allowed"?"Mic permission denied. Allow it in the browser.":"Voice error: "+e.error)); };
+    rec.onend=()=>{ live=false; mic.classList.remove("live"); applyLang();
+      const v=$("t").value.trim(); if(v){ $("t").value=""; send(v); } };
+    rec.start();
+  };
+} else {
+  mic.disabled=true; mic.title="Voice input needs Chrome/Edge";
+  mic.onclick=()=>bubble("bot","🎤 Voice input isn't supported in this browser — try Chrome or Edge on a computer.");
+}
+
+// ---- init ----------------------------------------------------------------
+applyLang(); getLocation();
+</script>
+</body>
+</html>

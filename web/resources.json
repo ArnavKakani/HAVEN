@@ -1,0 +1,72 @@
+[
+  {
+    "name": "Milpitas Family Shelter",
+    "type": "shelter",
+    "address": "1500 Yosemite Dr, Milpitas, CA",
+    "lat": 37.4419, "lon": -121.8863,
+    "hours": "Check-in 5:00 PM - 8:00 PM daily",
+    "phone": "(408) 555-0142",
+    "notes": "Beds for individuals and families. Showers available. No ID required.",
+    "acceptsEBT": false
+  },
+  {
+    "name": "South Bay Warming Center",
+    "type": "shelter",
+    "address": "270 S Main St, Milpitas, CA",
+    "lat": 37.4280, "lon": -121.9058,
+    "hours": "Open overnight when temps drop below 40F (8:00 PM - 7:00 AM)",
+    "phone": "(408) 555-0188",
+    "notes": "Emergency cold-weather beds, blankets, hot drinks.",
+    "acceptsEBT": false
+  },
+  {
+    "name": "Loaves & Fishes Community Meal",
+    "type": "meal",
+    "address": "111 N Milpitas Blvd, Milpitas, CA",
+    "lat": 37.4288, "lon": -121.9100,
+    "hours": "Hot lunch 11:30 AM - 1:00 PM, Mon-Sat",
+    "phone": "(408) 555-0110",
+    "notes": "Free hot meals, no questions asked. To-go boxes available.",
+    "acceptsEBT": false
+  },
+  {
+    "name": "Second Harvest Food Pantry",
+    "type": "food_pantry",
+    "address": "750 Curtner Ave, San Jose, CA",
+    "lat": 37.2939, "lon": -121.8740,
+    "hours": "Wed & Fri 9:00 AM - 12:00 PM",
+    "phone": "(408) 555-0175",
+    "notes": "Groceries and fresh produce. Bring a bag if you can.",
+    "acceptsEBT": false
+  },
+  {
+    "name": "Milpitas Community Market",
+    "type": "grocery",
+    "address": "300 Great Mall Dr, Milpitas, CA",
+    "lat": 37.4153, "lon": -121.8980,
+    "hours": "Daily 7:00 AM - 10:00 PM",
+    "phone": "(408) 555-0199",
+    "notes": "Accepts EBT/SNAP for groceries. Hot prepared foods are NOT EBT-eligible.",
+    "acceptsEBT": true
+  },
+  {
+    "name": "Valley Free Clinic",
+    "type": "clinic",
+    "address": "55 S Abbott Ave, Milpitas, CA",
+    "lat": 37.4357, "lon": -121.8998,
+    "hours": "Mon-Thu 9:00 AM - 4:00 PM (walk-ins until 3:00 PM)",
+    "phone": "(408) 555-0123",
+    "notes": "Free medical and mental-health care. No insurance or ID needed.",
+    "acceptsEBT": false
+  },
+  {
+    "name": "Hope Day Center",
+    "type": "day_center",
+    "address": "200 Serra Way, Milpitas, CA",
+    "lat": 37.4322, "lon": -121.8995,
+    "hours": "Mon-Fri 8:00 AM - 4:00 PM",
+    "phone": "(408) 555-0166",
+    "notes": "Showers, laundry, phone charging, mail, and case workers.",
+    "acceptsEBT": false
+  }
+]

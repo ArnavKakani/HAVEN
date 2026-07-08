@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAVEN — Fleet Admin</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""/>
+<style>
+  :root{
+    --bg:#0b1018; --panel:#121a26; --panel2:#0f1622; --line:#1f2c3d;
+    --ink:#eaf1f8; --muted:#8aa0b6; --accent:#4cc2ff; --good:#37d67a;
+    --warn:#ffb454; --bad:#ff5d6c; --chip:#1b2736;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+       background:var(--bg);color:var(--ink)}
+  header{display:flex;align-items:center;gap:14px;padding:14px 20px;
+         border-bottom:1px solid var(--line);background:var(--panel2);position:sticky;top:0;z-index:500}
+  header h1{font-size:18px;margin:0;letter-spacing:.3px}
+  header .tag{color:var(--muted);font-size:13px}
+  header .live{margin-left:auto;display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 0 0 rgba(55,214,122,.6);
+       animation:pulse 1.8s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(55,214,122,.5)}70%{box-shadow:0 0 0 9px rgba(55,214,122,0)}100%{box-shadow:0 0 0 0 rgba(55,214,122,0)}}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px 20px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .card .n{font-size:30px;font-weight:700}
+  .card .l{color:var(--muted);font-size:13px;margin-top:2px}
+  .card.bad .n{color:var(--bad)} .card.warn .n{color:var(--warn)} .card.good .n{color:var(--good)}
+  .grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;padding:0 20px 20px}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+  .box h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);
+          margin:0;padding:12px 16px;border-bottom:1px solid var(--line)}
+  #map{height:420px;width:100%}
+  .chat{height:420px;display:flex;flex-direction:column}
+  .msgs{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+  .m{max-width:90%;padding:9px 12px;border-radius:12px;white-space:pre-wrap}
+  .m.u{align-self:flex-end;background:#1d3346}
+  .m.a{align-self:flex-start;background:var(--chip);border:1px solid var(--line)}
+  .m.sys{align-self:center;color:var(--muted);font-size:13px;background:none;text-align:center}
+  .ask{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+  .ask input{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:9px;
+             color:var(--ink);padding:10px 12px;font:inherit}
+  .ask button{background:var(--accent);color:#04212f;border:0;border-radius:9px;padding:0 16px;font-weight:700;cursor:pointer}
+  .suggest{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
+  .suggest button{background:var(--chip);border:1px solid var(--line);color:var(--muted);
+                  border-radius:20px;padding:5px 11px;font-size:12px;cursor:pointer}
+  .wide{padding:0 20px 28px}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px}
+  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+  tr:last-child td{border-bottom:0}
+  .pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600}
+  .pill.online{background:rgba(55,214,122,.15);color:var(--good)}
+  .pill.stale{background:rgba(255,180,84,.15);color:var(--warn)}
+  .pill.offline{background:rgba(255,93,108,.15);color:var(--bad)}
+  .bat{font-variant-numeric:tabular-nums}
+  .feed{max-height:200px;overflow:auto}
+  .ev{display:flex;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px}
+  .ev:last-child{border-bottom:0}
+  .ev .k{font-weight:700;text-transform:uppercase;font-size:11px;padding:2px 7px;border-radius:6px}
+  .ev .k.sos{background:rgba(255,93,108,.2);color:var(--bad)}
+  .ev .k.fall{background:rgba(255,180,84,.2);color:var(--warn)}
+  .ev .k.online{background:rgba(76,194,255,.15);color:var(--accent)}
+  .muted{color:var(--muted)}
+  .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel);color:var(--ink)}
+  /* real (hardware) watch vs simulated */
+  tr.real td{background:rgba(76,194,255,.07)}
+  tr.real td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+  .badge{display:inline-block;margin-left:7px;font-size:10px;font-weight:800;letter-spacing:.5px;
+         padding:2px 7px;border-radius:6px;vertical-align:middle}
+  .badge.real{background:var(--accent);color:#04212f}
+  .badge.sim{background:var(--chip);color:var(--muted);border:1px solid var(--line)}
+  @media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🛰️ HAVEN <span class="tag">Fleet Admin</span></h1>
+  <span class="tag">live watch tracking &amp; preventative analytics</span>
+  <span class="live"><span class="dot"></span><span id="clock">connecting…</span></span>
+</header>
+
+<section class="cards">
+  <div class="card"><div class="n" id="c-total">0</div><div class="l" id="lbl-total">watches</div></div>
+  <div class="card good"><div class="n" id="c-online">0</div><div class="l">online now</div></div>
+  <div class="card warn"><div class="n" id="c-falls">0</div><div class="l">falls (1h)</div></div>
+  <div class="card bad"><div class="n" id="c-sos">0</div><div class="l">SOS (1h)</div></div>
+</section>
+
+<section class="grid">
+  <div class="box">
+    <h2>Where people are — live map &amp; heat</h2>
+    <div id="map"></div>
+  </div>
+  <div class="box">
+    <h2>HAVEN-OPS — preventative analyst</h2>
+    <div class="chat">
+      <div class="msgs" id="msgs">
+        <div class="m sys">Ask about where people gather, who needs a check-in, or where to stage resources.</div>
+      </div>
+      <div class="suggest" id="suggest">
+        <button>Where do people cluster right now?</button>
+        <button>Which watches need attention?</button>
+        <button>Where should we stage resources tonight?</button>
+      </div>
+      <form class="ask" id="ask">
+        <input id="q" placeholder="Ask the analyst…" autocomplete="off">
+        <button>Ask</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="wide">
+  <div class="box" style="margin-bottom:16px">
+    <h2>Watches</h2>
+    <table>
+      <thead><tr><th>Watch</th><th>Status</th><th>Battery</th><th>Steps</th><th>Location</th><th>Screen</th><th>Last seen</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="7" class="muted" style="padding:18px">No watches reporting yet…</td></tr></tbody>
+    </table>
+  </div>
+  <div class="box">
+    <h2>Activity feed</h2>
+    <div class="feed" id="feed"><div class="ev muted" style="padding:14px">No events yet.</div></div>
+  </div>
+</section>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script>
+const RESOURCES = {{ resources|tojson }};
+const $ = s => document.querySelector(s);
+
+// ---- map ----
+let map, heat, markers = {}, siteLayer;
+function initMap(){
+  map = L.map('map',{zoomControl:true}).setView([37.4108,-121.8962], 13);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {maxZoom:19, attribution:'&copy; OpenStreetMap'}).addTo(map);
+  heat = L.heatLayer([], {radius:28, blur:20, maxZoom:15,
+    gradient:{0.2:'#4cc2ff',0.5:'#37d67a',0.8:'#ffb454',1:'#ff5d6c'}}).addTo(map);
+  siteLayer = L.layerGroup().addTo(map);
+  RESOURCES.forEach(r=>{
+    if(r.lat==null||r.lon==null) return;
+    L.circleMarker([r.lat,r.lon],{radius:6,color:'#7c8aa0',weight:1,fillColor:'#2a3a50',fillOpacity:.9})
+     .bindPopup(`<b>${r.name}</b><br>${r.type||''}<br>${r.address||''}`).addTo(siteLayer);
+  });
+}
+function age(s){ s=Math.round(s); return s<60?`${s}s ago`:s<3600?`${Math.round(s/60)}m ago`:`${Math.round(s/3600)}h ago`; }
+function batClass(b){ return b==null?'':b<20?'bad':b<40?'warn':'good'; }
+// Real hardware watch = NOT a simulated one (sim sets sim:true / uses an N-SIM id).
+function isReal(w){ return !(w.sim===true || /^N-SIM/i.test(w.id||'')); }
+
+// ---- live poll ----
+async function tick(){
+  try{
+    const d = await (await fetch('/api/admin/fleet')).json();
+    $('#clock').textContent = 'live · ' + new Date().toLocaleTimeString();
+    const s = d.summary;
+    const real = d.watches.filter(isReal).length;
+    $('#c-total').textContent = s.total;
+    $('#lbl-total').textContent = real ? `watches · ${real} real` : 'watches';
+    $('#c-online').textContent = s.online;
+    $('#c-falls').textContent = s.falls_1h;
+    $('#c-sos').textContent = s.sos_1h;
+
+    // table — real (hardware) watches first, then simulated
+    const sorted = d.watches.slice().sort((a,b)=> (isReal(b)-isReal(a)) || (b.last_seen||0)-(a.last_seen||0));
+    const rows = sorted.map(w=>{
+      const r = isReal(w);
+      return `<tr class="${r?'real':''}">
+      <td><b>${w.id}</b>${r?'<span class="badge real">● LIVE</span>':'<span class="badge sim">sim</span>'}</td>
+      <td><span class="pill ${w.status}">${w.status}</span></td>
+      <td class="bat"><span class="${batClass(w.batt)}">${w.batt==null?'—':w.batt+'%'}</span>${w.low_batt?' ⚠':''}</td>
+      <td>${w.steps==null?'—':w.steps}</td>
+      <td>${w.location||'<span class=muted>unknown</span>'}</td>
+      <td class="muted">${w.screen||'—'}</td>
+      <td class="muted">${age(w.age_s)}</td></tr>`;
+    }).join('');
+    $('#rows').innerHTML = rows || '<tr><td colspan="7" class="muted" style="padding:18px">No watches reporting yet…</td></tr>';
+
+    // markers — real watches are bigger with a white ring so they stand out
+    const seen = new Set();
+    d.watches.forEach(w=>{
+      if(w.lat==null||w.lon==null) return;
+      seen.add(w.id);
+      const r = isReal(w);
+      const color = w.status==='online'?'#37d67a':w.status==='stale'?'#ffb454':'#ff5d6c';
+      const style = {radius:r?13:9, weight:r?4:2, color:r?'#ffffff':color, fillColor:color, fillOpacity:r?1:.8};
+      const html = `<b>${w.id}</b> ${r?'🛰️ REAL':'(sim)'}<br>${w.location||''}<br>batt ${w.batt??'?'}% · steps ${w.steps??'?'}<br><span style="color:#8aa0b6">${age(w.age_s)}</span>`;
+      if(markers[w.id]){ markers[w.id].setLatLng([w.lat,w.lon]).setStyle(style).bindPopup(html); }
+      else markers[w.id]=L.circleMarker([w.lat,w.lon],style).bindPopup(html).addTo(map);
+    });
+    Object.keys(markers).forEach(id=>{ if(!seen.has(id)){ map.removeLayer(markers[id]); delete markers[id]; }});
+    heat.setLatLngs(d.heat||[]);
+
+    // feed
+    $('#feed').innerHTML = (d.events.length?d.events:[]).map(e=>`<div class="ev">
+      <span class="k ${e.kind}">${e.kind}</span><b>${e.id}</b>
+      <span class="muted">${e.detail||''}</span>
+      <span class="muted" style="margin-left:auto">${age(e.age_s)}</span></div>`).join('')
+      || '<div class="ev muted" style="padding:14px">No events yet.</div>';
+  }catch(e){ $('#clock').textContent='reconnecting…'; }
+}
+
+// ---- admin AI chat ----
+const hist = [];
+function addMsg(role, text){
+  const el=document.createElement('div'); el.className='m '+(role==='user'?'u':'a'); el.textContent=text;
+  $('#msgs').appendChild(el); $('#msgs').scrollTop=$('#msgs').scrollHeight; return el;
+}
+async function ask(text){
+  if(!text.trim()) return;
+  addMsg('user',text); hist.push({role:'user',content:text});
+  const out=addMsg('assistant',''); out.textContent='…';
+  try{
+    const r=await fetch('/api/admin/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({messages:hist})});
+    out.textContent='';
+    const rd=r.body.getReader(), dec=new TextDecoder(); let acc='';
+    for(;;){ const {value,done}=await rd.read(); if(done) break; acc+=dec.decode(value,{stream:true}); out.textContent=acc; $('#msgs').scrollTop=$('#msgs').scrollHeight; }
+    hist.push({role:'assistant',content:acc});
+  }catch(e){ out.textContent='[error contacting analyst]'; }
+}
+$('#ask').addEventListener('submit',e=>{e.preventDefault(); const v=$('#q').value; $('#q').value=''; ask(v);});
+$('#suggest').addEventListener('click',e=>{ if(e.target.tagName==='BUTTON') ask(e.target.textContent); });
+
+initMap(); tick(); setInterval(tick, 3000);
+</script>
+</body>
+</html>

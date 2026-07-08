@@ -1,0 +1,42 @@
+# HAVEN web AI assistant.
+#
+#   Local + free (Ollama):   docker compose --profile local up --build
+#   Cloud (MiniMax/Groq/…):  put LLM_* in web/.env, then:  docker compose up --build
+#
+# The `local` profile also starts Ollama and pulls the model, so one command
+# brings up the whole stack with zero accounts.
+
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - HAVEN_PSK=${HAVEN_PSK:-HAVEN-Mesh-PSK-CHANGE-ME!!!!!!!!}
+      # Defaults point at the bundled Ollama service. Override LLM_* in web/.env
+      # to use a cloud backend (MiniMax via OpenRouter, Groq, Gemini, …).
+      - LLM_BASE_URL=${LLM_BASE_URL:-http://ollama:11434/v1}
+      - LLM_MODEL=${LLM_MODEL:-llama3.2}
+      - LLM_API_KEY=${LLM_API_KEY:-}
+
+  ollama:
+    image: ollama/ollama
+    profiles: ["local"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+
+  # One-shot: pull the model into the ollama service, then exit.
+  ollama-pull:
+    image: ollama/ollama
+    profiles: ["local"]
+    depends_on:
+      - ollama
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    entrypoint: ["sh", "-lc", "sleep 4; ollama pull ${LLM_MODEL:-llama3.2}"]
+    restart: "no"
+
+volumes:
+  ollama:
