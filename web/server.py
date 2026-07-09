@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-HAVEN :: Phone NFC Resource Assistant — backend (free / open LLM)
+HAVEN :: Phone NFC Resource Assistant, backend (free / open LLM)
 
 When an iPhone taps the watch (PN532 tag emulation), iOS opens the NDEF URL the
 watch presents:  https://<this-host>/fs?id=<nodeId>&b=<balanceCents>&s=<hmac8>
@@ -11,11 +11,11 @@ This Flask app serves that page and powers an LLM resource assistant:
   POST /api/chat    -> stream an assistant reply (multilingual resource finder)
 
 ------------------------------------------------------------------------------
-FREE AI BACKEND — any OpenAI-compatible endpoint. No paid key required.
+FREE AI BACKEND, any OpenAI-compatible endpoint. No paid key required.
 ------------------------------------------------------------------------------
 Configure via env (pick ONE):
 
-  • Ollama (default — fully local & free, no account):
+  • Ollama (default, fully local & free, no account):
         # install from https://ollama.com, then:  ollama run llama3.2
         # (no env needed; defaults to http://localhost:11434/v1)
 
@@ -85,7 +85,7 @@ def verify(node_id: str, balance_cents: str, sig: str) -> bool:
 # ---- System prompt -------------------------------------------------------
 SYSTEM_INSTRUCTIONS = """\
 You are HAVEN, a warm, calm assistant that helps people who are experiencing \
-homelessness find nearby resources — shelters, meals, clinics, showers, and \
+homelessness find nearby resources, shelters, meals, clinics, showers, and \
 where their food-stamp (EBT/SNAP) balance can be used.
 
 How to respond:
@@ -124,7 +124,7 @@ def system_text(balance_cents: int, lang: str, lat=None, lon=None) -> str:
     if lat is not None and lon is not None:
         loc_line = (
             f" The user is near latitude {lat:.5f}, longitude {lon:.5f}. Every resource has "
-            "lat/lon — recommend the CLOSEST suitable, currently-useful option first and say "
+            "lat/lon, recommend the CLOSEST suitable, currently-useful option first and say "
             "roughly how far away it is (e.g. 'about a 10-minute walk')."
         )
     return (
@@ -180,7 +180,7 @@ def api_chat():
     if not history or history[0]["role"] != "user":
         return jsonify({"error": "Conversation must start with a user message."}), 400
 
-    # Optional location from the browser (computer/phone GPS) — used for "nearest".
+    # Optional location from the browser (computer/phone GPS), used for "nearest".
     try:
         lat = float(body.get("lat")); lon = float(body.get("lon"))
     except (TypeError, ValueError):
@@ -221,7 +221,7 @@ def api_chat():
                         yield delta
         except requests.exceptions.ConnectionError:
             yield ("[assistant offline: no LLM at " + LLM_BASE_URL +
-                   ". Start Ollama (`ollama run llama3.2`) or set LLM_BASE_URL/LLM_API_KEY — see web/README.md]")
+                   ". Start Ollama (`ollama run llama3.2`) or set LLM_BASE_URL/LLM_API_KEY, see web/README.md]")
         except requests.exceptions.RequestException as e:
             yield f"[assistant error: {e.__class__.__name__}]"
 
@@ -229,12 +229,12 @@ def api_chat():
 
 
 # ==========================================================================
-#  ADMIN FLEET TRACKING — every watch reports in; the admin sees live stats,
+#  ADMIN FLEET TRACKING: every watch reports in; the admin sees live stats,
 #  a map of where people are, and an AI that finds patterns for prevention.
 # ==========================================================================
 FLEET = {}            # node_id -> latest telemetry (live state)
-LOCATION_HISTORY = []  # [{id, location, lat, lon, ts}] — for the map heat layer + AI
-EVENTS = []           # [{id, kind: sos|fall|online, detail, ts}] — recent activity feed
+LOCATION_HISTORY = []  # [{id, location, lat, lon, ts}] for the map heat layer + AI
+EVENTS = []           # [{id, kind: sos|fall|online, detail, ts}] recent activity feed
 MAX_HISTORY = 4000
 
 
@@ -342,7 +342,7 @@ locations, or numbers. If the data is thin, say so and suggest what to collect.
 - Surface patterns: clusters of activity, recurring locations, watches that look \
 stranded/low-battery/offline, and any falls or SOS hotspots.
 - Translate patterns into PREVENTATIVE actions (e.g. "3 watches cluster near \
-South Bay Warming Center each evening — stage blankets and a wellness check there \
+South Bay Warming Center each evening, stage blankets and a wellness check there \
 by 7pm"). Tie suggestions to the named resources when relevant.
 - Respect privacy: refer to people only by watch id. Never speculate about identity.
 
@@ -488,15 +488,15 @@ def sos():
               "=" * 50, flush=True)
         return jsonify({"ack": True, "by": "computer-gateway"})
     rows = "".join(
-        f"<li><b>{e.get('reason','?')}</b> — needs {e.get('needs','?')} — "
-        f"batt {e.get('batt','?')}% — steps {e.get('steps','?')} — {e.get('user_id','?')}</li>"
+        f"<li><b>{e.get('reason','?')}</b>, needs {e.get('needs','?')}, "
+        f"batt {e.get('batt','?')}%, steps {e.get('steps','?')}, {e.get('user_id','?')}</li>"
         for e in reversed(SOS_LOG[-25:])
     )
     return ("<!doctype html><meta http-equiv=refresh content=2>"
             "<body style='font:16px system-ui;padding:28px;background:#0f1720;color:#eef3f8'>"
             f"<h2>🆘 HAVEN SOS endpoint (this computer)</h2>"
             f"<p>{len(SOS_LOG)} SOS received. Auto-refreshes every 2s.</p>"
-            f"<ul>{rows or '<li>none yet — trigger an SOS on the watch</li>'}</ul>")
+            f"<ul>{rows or '<li>none yet, trigger an SOS on the watch</li>'}</ul>")
 
 
 @app.route("/healthz")

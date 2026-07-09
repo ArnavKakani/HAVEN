@@ -9,11 +9,11 @@
  *
  *  Pick the backend with a build flag (see platformio.ini):
  *
- *      DISPLAY_SERIAL  (default) — ASCII dashboard to the Serial Monitor. Great
+ *      DISPLAY_SERIAL  (default), ASCII dashboard to the Serial Monitor. Great
  *                                  for development before any panel is wired.
- *      DISPLAY_OLED              — 128x64 SSD1306 OLED over I2C (shares the IMU
+ *      DISPLAY_OLED, 128x64 SSD1306 OLED over I2C (shares the IMU
  *                                  bus). Needs Adafruit_GFX + Adafruit_SSD1306.
- *      DISPLAY_EINK              — see note; E-Ink holds text at zero power during
+ *      DISPLAY_EINK, see note; E-Ink holds text at zero power during
  *                                  deep sleep (best battery, slower refresh).
  *
  *  Included by exactly one translation unit (main.cpp).
@@ -57,9 +57,9 @@
 static inline void displayBegin() {
 #if defined(DISPLAY_OLED)
   // NOTE: the caller (main.cpp setup) already did Wire.begin(I2C_SDA, I2C_SCL).
-  // Don't re-init here — a bare Wire.begin() would reset to default pins.
+  // Don't re-init here, a bare Wire.begin() would reset to default pins.
   if (!g_oled.begin(SSD1306_SWITCHCAPVCC, OLED_ADDR)) {
-    Serial.println(F("[DISP] SSD1306 not found — falling back to Serial only."));
+    Serial.println(F("[DISP] SSD1306 not found, falling back to Serial only."));
   }
   g_oled.clearDisplay();
   g_oled.setTextColor(SSD1306_WHITE);
@@ -80,7 +80,7 @@ static inline void displayPower(bool on) {
 }
 
 // ============================================================================
-//  SHOW  — render up to a title + three lines of text
+//  SHOW, render up to a title + three lines of text
 // ============================================================================
 static inline void displayShow(const String &title,
                                const String &l1,
@@ -97,7 +97,7 @@ static inline void displayShow(const String &title,
   g_oled.display();
 
 #elif defined(DISPLAY_EINK)
-  // E-Ink holds this text with ZERO power while the ESP32 deep-sleeps — ideal for
+  // E-Ink holds this text with ZERO power while the ESP32 deep-sleeps, ideal for
   // a glanceable watch face. Full-window refresh (use partial windows for speed
   // once you've picked a panel). hibernate() drops the panel to ~0 µA after draw.
   g_eink.setFullWindow();

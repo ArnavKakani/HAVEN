@@ -46,7 +46,7 @@ void broadcastUpdate();
 void sendAck(uint32_t requestId);
 
 // ============================================================================
-//  RECEIVE — handle wearable SOS requests, ACK them, alert staff
+//  RECEIVE, handle wearable SOS requests, ACK them, alert staff
 // ============================================================================
 void onDataRecv(const uint8_t *mac, const uint8_t *data, int len) {
   if (len <= 0 || len >= JSON_DOC_SIZE) return;
@@ -141,7 +141,7 @@ void sendAck(uint32_t requestId) {
   int len = frameBuild(out, sizeof(out), MESH_DEFAULT_TTL, json);   // sign + frame
   if (len < 0) { Serial.println(F("[ACK] Frame too large!")); return; }
 
-  // Send a few times — the node only listens for a short ACK window.
+  // Send a few times, the node only listens for a short ACK window.
   for (int i = 0; i < 3; i++) {
     esp_now_send(BROADCAST_MAC, (const uint8_t *)out, len);
     delay(30);
@@ -185,7 +185,7 @@ void setup() {
 
   Serial.println();
   Serial.println(F("=================================================="));
-  Serial.println(F("  HAVEN STATIONARY BEACON (v2) — BOOT"));
+  Serial.println(F("  HAVEN STATIONARY BEACON (v2), BOOT"));
   Serial.print  (F("  Site: ")); Serial.println(SITE_LOCATION);
   Serial.println(F("=================================================="));
 
@@ -211,7 +211,7 @@ void setup() {
 
   esp_now_register_recv_cb(onDataRecv);
   esp_now_register_send_cb(onDataSent);
-  Serial.println(F("[INIT] Beacon online — broadcasting + listening."));
+  Serial.println(F("[INIT] Beacon online, broadcasting + listening."));
 }
 
 void loop() {

@@ -1,5 +1,5 @@
 /**********************************************************************************
- *  HAVEN  ::  IMU DRIVER  (MPU-6050 — software steps + fall)
+ *  HAVEN  ::  IMU DRIVER  (MPU-6050, software steps + fall)
  *  --------------------------------------------------------------------------
  *  IMPORTANT TRADE-OFF vs the LSM6DS3: the MPU-6050 has NO hardware pedometer and
  *  no reliable free-fall engine. So unlike a sensor that counts in its sleep, the
@@ -15,7 +15,7 @@
  *  motion-triggered bursts, so the pedometer is approximate. This is the price of
  *  the MPU-6050; an LSM6DS3 would remove it.
  *
- *  Raw I2C (Wire) — no external library. Caller must Wire.begin(SDA,SCL) first.
+ *  Raw I2C (Wire), no external library. Caller must Wire.begin(SDA,SCL) first.
  *  Register fields per the MPU-6050 register map (RM-MPU-6000A). Motion threshold
  *  / fall thresholds WANT bench-tuning for your enclosure.
  *********************************************************************************/
@@ -66,7 +66,7 @@ static inline uint8_t mpuRead(uint8_t reg) {
 //  PRESENCE / CONFIG
 // ============================================================================
 static inline bool imuPresent() {
-  // Detect by ADDRESS-ACK first (what i2cscan does — reliable on the C3 Wire),
+  // Detect by ADDRESS-ACK first (what i2cscan does, reliable on the C3 Wire),
   // not by a single WHO_AM_I read. The first I2C transaction right after
   // Wire.begin() can glitch (repeated-start hiccup), so a no-retry WHO_AM_I check
   // would wrongly report the IMU absent even though it's sitting on the bus. Retry
@@ -77,7 +77,7 @@ static inline bool imuPresent() {
     delay(5);
   }
   // Fallback: WHO_AM_I value check, also retried.
-  // 0x68 MPU-6050 · 0x70 MPU-6500 · 0x71 MPU-9250 — all share the accel registers
+  // 0x68 MPU-6050 · 0x70 MPU-6500 · 0x71 MPU-9250, all share the accel registers
   // we use (PWR_MGMT_1, ACCEL_CONFIG, ACCEL_XOUT*), so software steps/fall work on any.
   for (int i = 0; i < 4; i++) {
     uint8_t who = mpuRead(MPU_WHO_AM_I);
@@ -90,7 +90,7 @@ static inline bool imuPresent() {
 /**
  * Wake the sensor and arm the motion-detect interrupt on INT (active-high,
  * latched) so a movement/impact can wake the C3 from deep sleep. Safe to call on
- * every boot — the MPU-6050 has no step counter to reset, so re-config is cheap.
+ * every boot, the MPU-6050 has no step counter to reset, so re-config is cheap.
  */
 static inline void imuConfigure() {
   mpuWrite(MPU_PWR_MGMT_1, 0x00);          // wake from sleep
@@ -143,7 +143,7 @@ static inline bool imuMotionFlag() {
 }
 
 // ============================================================================
-//  SOFTWARE PEDOMETER  — call repeatedly in an awake loop; returns true on a step
+//  SOFTWARE PEDOMETER, call repeatedly in an awake loop; returns true on a step
 // ============================================================================
 static inline bool imuPollStep() {
   static bool armed = true;
@@ -158,7 +158,7 @@ static inline bool imuPollStep() {
 }
 
 // ============================================================================
-//  SOFTWARE FALL DETECTION  — sample for windowMs looking for the classic
+//  SOFTWARE FALL DETECTION, sample for windowMs looking for the classic
 //  free-fall dip (~0g) followed by an impact spike. Returns true if both seen.
 // ============================================================================
 static inline bool imuDetectFall(uint32_t windowMs) {

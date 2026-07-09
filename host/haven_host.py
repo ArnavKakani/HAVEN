@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-haven_host.py — laptop companion for the HAVEN "host mode".
+haven_host.py, laptop companion for the HAVEN "host mode".
 
 When you long-press the watch button (~3s) it enters HOST MODE and brings up
 BOTH a BLE GATT service and a WiFi SoftAP with a TCP server. This script talks
@@ -9,7 +9,7 @@ to either transport to:
     • stream live telemetry  (steps, battery, last beacon, ...), and
     • push JSON config        (e.g. sleep_min, privacy) to the watch.
 
-It does NOT touch the ESP-NOW mesh, so it needs no HMAC pre-shared key — that
+It does NOT touch the ESP-NOW mesh, so it needs no HMAC pre-shared key, that
 key only secures firmware-to-firmware mesh frames. The host channel is protected
 by the SoftAP's WPA2 password / BLE proximity instead.
 

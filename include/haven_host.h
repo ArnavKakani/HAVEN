@@ -3,20 +3,20 @@
  *  --------------------------------------------------------------------------
  *  A deep-sleeping watch and an always-connected host are fundamentally at odds:
  *  a live BLE/WiFi link needs the radio (and CPU) up continuously. So host mode
- *  is a DISTINCT, EXPLICIT, AWAKE state — not something that runs during the
+ *  is a DISTINCT, EXPLICIT, AWAKE state, not something that runs during the
  *  normal sleep/sync cycle. The user enters it deliberately (long-press the
  *  button, or dock the watch), a laptop connects, and the watch leaves host mode
  *  (back to deep sleep) on disconnect or an idle timeout.
  *
  *  What the laptop can do while connected:
- *     • READ live telemetry — steps, battery %, last beacon, firmware version.
- *     • WRITE config as JSON — e.g. {"sleep_min":10,"privacy":1} — persisted to
+ *     • READ live telemetry, steps, battery %, last beacon, firmware version.
+ *     • WRITE config as JSON, e.g. {"sleep_min":10,"privacy":1}, persisted to
  *       NVS so it survives reflashes/power cycles.
  *
  *  Two transports, both optional via build flags:
- *     ENABLE_BLE_HOST  — NimBLE GATT service (low power, quick control). Needs
+ *     ENABLE_BLE_HOST, NimBLE GATT service (low power, quick control). Needs
  *                        the h2zero/NimBLE-Arduino library.
- *     ENABLE_WIFI_HOST — SoftAP + a line-based TCP server on :3333 for a richer
+ *     ENABLE_WIFI_HOST, SoftAP + a line-based TCP server on :3333 for a richer
  *                        stream / scripting from the laptop (nc / python socket).
  *
  *  COEXISTENCE NOTE: ESP-NOW mesh and WiFi-STA must share one channel. Host mode
@@ -207,13 +207,13 @@ static inline void hostModeRun(const char *name,
     }
 
     // Exit on button press...
-    if (exitPressed()) { Serial.println(F("[HOST] Button — exiting host mode.")); break; }
+    if (exitPressed()) { Serial.println(F("[HOST] Button, exiting host mode.")); break; }
     // ...or after an idle timeout (nothing connected for a while).
 #if ENABLE_BLE_HOST
     if (g_bleConnected) lastActivity = millis();
 #endif
     if (millis() - lastActivity > HOST_IDLE_TIMEOUT_MS) {
-      Serial.println(F("[HOST] Idle timeout — exiting host mode."));
+      Serial.println(F("[HOST] Idle timeout, exiting host mode."));
       break;
     }
     delay(20);

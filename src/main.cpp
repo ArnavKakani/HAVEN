@@ -1,5 +1,5 @@
 /**********************************************************************************
- *  HAVEN  ::  WEARABLE FIRMWARE  (v5 — ESP32-C3 / OLED / MPU6050 / PN532)
+ *  HAVEN  ::  WEARABLE FIRMWARE  (v5, ESP32-C3 / OLED / MPU6050 / PN532)
  *  --------------------------------------------------------------------------
  *  Offline-first wearable for unhoused individuals. Shows nearby shelter/resource
  *  data over an ESP-NOW mesh, counts steps, detects falls, fires an SOS, and taps
@@ -19,11 +19,11 @@
  *  esp_deep_sleep_enable_gpio_wakeup(), and only GPIO0–5 can wake. We wake on the
  *  button (GPIO2) OR the MPU-6050 motion INT (GPIO3). After a GPIO wake we read
  *  the pins to learn which fired. setup() is still our main(): handle the wake
- *  reason, then either run an awake loop (if charging — the HYBRID power model)
+ *  reason, then either run an awake loop (if charging, the HYBRID power model)
  *  or go back to deep sleep. Every error path sleeps; no infinite loops.
  *
  *  POWER MODEL = HYBRID: on battery we deep-sleep (steps counted only in short
- *  motion-triggered bursts — the MPU-6050 has no hardware pedometer). When the
+ *  motion-triggered bursts, the MPU-6050 has no hardware pedometer). When the
  *  watch is charging/docked we stay awake for accurate steps, a live screen, and
  *  always-ready NFC.
  *********************************************************************************/
@@ -52,11 +52,11 @@
 #endif
 
 // ============================================================================
-//  PIN MAP  (Seeed XIAO ESP32-C3 — see HARDWARE.md)
+//  PIN MAP  (Seeed XIAO ESP32-C3, see HARDWARE.md)
 // ============================================================================
 // --- ESP32-C3 SuperMini wiring (current hardware) -------------------------
 // Wired right now: I2C bus (GPIO8/9) + button (GPIO2). The rest are defined for
-// when their peripherals get added — gate them with the flags below.
+// when their peripherals get added, gate them with the flags below.
 #ifndef I2C_SDA
 #define I2C_SDA          8     // shared: OLED + MPU-6500 + PN532
 #endif
@@ -64,12 +64,12 @@
 #define I2C_SCL          9
 #endif
 #define PIN_BUTTON       2     // wake-capable (GPIO0–5)
-#define PIN_MPU_INT      3     // MPU INT — only used if ENABLE_MOTION_WAKE
+#define PIN_MPU_INT      3     // MPU INT, only used if ENABLE_MOTION_WAKE
 #define PIN_BATTERY_ADC  4     // ADC1_CH4 via 2:1 divider (if wired)
-#define PIN_VBUS_SENSE   5     // charge detect — only used if ENABLE_VBUS_SENSE
+#define PIN_VBUS_SENSE   5     // charge detect, only used if ENABLE_VBUS_SENSE
 #define PIN_HAPTIC       21    // haptic via NPN (harmless if unwired)
-#define PIN_NFC_IRQ      20    // PN532 IRQ — unused (driver polls over I2C)
-#define PIN_NFC_RST      10    // PN532 RSTPDN — tie high / onboard pull-up
+#define PIN_NFC_IRQ      20    // PN532 IRQ, unused (driver polls over I2C)
+#define PIN_NFC_RST      10    // PN532 RSTPDN, tie high / onboard pull-up
 
 // Which optional peripherals are physically wired (0 = SuperMini bring-up):
 #ifndef ENABLE_MOTION_WAKE
@@ -78,12 +78,12 @@
 #ifndef ENABLE_VBUS_SENSE
 #define ENABLE_VBUS_SENSE  0   // set 1 once a USB-5V divider -> GPIO5 is wired
 #endif
-// Bench bring-up: never deep-sleep — keep USB serial alive and show a live
+// Bench bring-up: never deep-sleep, keep USB serial alive and show a live
 // MPU/steps/mesh status screen. Flash via env `node-bench`.
 #ifndef BENCH_STAY_AWAKE
 #define BENCH_STAY_AWAKE   0
 #endif
-// Button wiring polarity. Default active-LOW (button -> GND, internal pull-up) —
+// Button wiring polarity. Default active-LOW (button -> GND, internal pull-up), 
 // matches the symptom "phantom presses while floating, nothing once pulled down".
 // If a press still doesn't register, set this to 0 (button -> 3V3).
 #ifndef BTN_ACTIVE_LOW
@@ -232,7 +232,7 @@ void initEspNowOrSleep() {
   WiFi.disconnect();
   esp_wifi_set_channel(ESPNOW_CHANNEL, WIFI_SECOND_CHAN_NONE);
   // Idempotent: if ESP-NOW is already up (e.g. re-entered from the charging
-  // loop), esp_now_init() errors — reset and retry instead of sleeping.
+  // loop), esp_now_init() errors, reset and retry instead of sleeping.
   if (esp_now_init() != ESP_OK) {
     esp_now_deinit();
     if (esp_now_init() != ESP_OK) { Serial.println(F("[ERR] esp_now_init")); enterDeepSleep(); }
@@ -250,13 +250,13 @@ void initEspNowOrSleep() {
 // ============================================================================
 #if defined(SOS_GATEWAY_URL) || defined(BEACON_GATEWAY_URL) || defined(TELEMETRY_GATEWAY_URL)
 // Bring up (or reuse) the WiFi link to the computer. Connecting disrupts ESP-NOW,
-// which is fine in the gateway build — the computer IS the beacon, over WiFi.
+// which is fine in the gateway build, the computer IS the beacon, over WiFi.
 //
 // Robust to a hotspot that drops and comes back:
-//   • setAutoReconnect/persistent — the radio rejoins on its own when the AP returns.
+//   • setAutoReconnect/persistent, the radio rejoins on its own when the AP returns.
 //   • Background callers (beacon/telemetry) use a short window + a cooldown so a
 //     down hotspot never freezes the watch UI; they just retry next cycle.
-//   • urgent=true (an SOS) ignores the cooldown and waits longer — that one matters.
+//   • urgent=true (an SOS) ignores the cooldown and waits longer, that one matters.
 static bool ensureWifi(bool urgent = false) {
   if (WiFi.status() == WL_CONNECTED) return true;
   static bool configured = false;
@@ -282,7 +282,7 @@ static bool ensureWifi(bool urgent = false) {
 #endif
 
 #ifdef SOS_GATEWAY_URL
-// Deliver the SOS to a server on your computer over WiFi — the computer plays the
+// Deliver the SOS to a server on your computer over WiFi, the computer plays the
 // role of a beacon/endpoint. Returns true on HTTP 200 (treated as an ACK).
 static bool postSosToGateway(const char *json) {
   displayShow("SOS", "Wi-Fi -> gateway", "connecting...", "");
@@ -390,7 +390,7 @@ void doSos(const char *reason, const char *needs) {
 }
 
 // ============================================================================
-//  NFC FOOD STAMP — present a signed token the iPhone reads by tapping
+//  NFC FOOD STAMP, present a signed token the iPhone reads by tapping
 // ============================================================================
 void presentFoodStamp() {
 #if ENABLE_NFC
@@ -423,7 +423,7 @@ void presentFoodStamp() {
 }
 
 // ============================================================================
-//  BUTTON GESTURES  — hold=SOS, single=NFC, double=host
+//  BUTTON GESTURES, hold=SOS, single=NFC, double=host
 // ============================================================================
 Gesture readGesture() {
   pinMode(PIN_BUTTON, BTN_MODE);
@@ -433,7 +433,7 @@ Gesture readGesture() {
     if (millis() - t0 >= SOS_HOLD_MS) return GST_SOS_HOLD;   // panic hold
     delay(10);
   }
-  // Released quickly — look for a second tap within 400 ms.
+  // Released quickly, look for a second tap within 400 ms.
   uint32_t releaseT = millis();
   while (millis() - releaseT < 400) {
     if (btnDown()) {
@@ -456,13 +456,13 @@ void handleButtonWake() {
 }
 
 // ============================================================================
-//  MOTION WAKE  — sample for a fall; otherwise count a burst of steps
+//  MOTION WAKE, sample for a fall; otherwise count a burst of steps
 // ============================================================================
 void handleMotionWake() {
 #if ENABLE_IMU
   (void)imuMotionFlag();                         // clear the latched interrupt
   if (imuDetectFall(FALL_SAMPLE_MS)) {
-    Serial.println(F("[FALL] suspected — cancel window."));
+    Serial.println(F("[FALL] suspected, cancel window."));
     uint32_t start = millis();
     while (millis() - start < FALL_CANCEL_MS) {
       displayShow("FALL DETECTED", "Are you OK?", "Press button", "to cancel SOS");
@@ -498,7 +498,7 @@ void routineSync() {
 }
 
 // ============================================================================
-//  HYBRID POWER — stay awake while charging
+//  HYBRID POWER, stay awake while charging
 // ============================================================================
 bool isCharging() {
 #if ENABLE_VBUS_SENSE
@@ -510,7 +510,7 @@ bool isCharging() {
 }
 
 void runChargingAwakeLoop() {
-  Serial.println(F("[PWR] Charging — staying awake (accurate steps + live screen)."));
+  Serial.println(F("[PWR] Charging, staying awake (accurate steps + live screen)."));
   initEspNowOrSleep();
   uint32_t lastUi = 0, lastSync = 0;
   while (isCharging()) {
@@ -537,7 +537,7 @@ static const int UI_NUM = 6;
 //   short tap = next screen          long hold (>=0.9s) = activate current screen
 //   face down (Z<-0.5g) = screen off    face up (Z>+0.5g) = screen on
 //   free-fall dip + impact -> FALL screen (tap = "I'm fine", hold = send SOS)
-// Each screen stays up until you tap — nothing flashes by. Axes logged to serial.
+// Each screen stays up until you tap, nothing flashes by. Axes logged to serial.
 void runBenchLoop() {
   Serial.println(F("[UI] tap=next screen | hold=activate | face-down=screen off. Logging IMU axes."));
   pinMode(PIN_BUTTON, BTN_MODE);     // kill the floating-button false triggers
@@ -549,7 +549,7 @@ void runBenchLoop() {
 
 #ifdef BEACON_GATEWAY_URL
   // Computer-as-beacon: join WiFi once and pull the first resource update up front,
-  // then refresh periodically below. (ESP-NOW is moot here — the computer beacons.)
+  // then refresh periodically below. (ESP-NOW is moot here, the computer beacons.)
   displayShow("RESOURCES", "Wi-Fi beacon", "connecting...", "");
   fetchBeaconFromGateway();
   uint32_t lastBeaconFetch = millis();
@@ -740,7 +740,7 @@ void setup() {
 
 #if ENABLE_IMU
   g_imuOk = imuPresent();
-  if (g_imuOk) imuConfigure();      // MPU-6050 has no step counter to wipe — safe each wake
+  if (g_imuOk) imuConfigure();      // MPU-6050 has no step counter to wipe, safe each wake
 #endif
   displayBegin();
   resolveNodeId();
@@ -754,7 +754,7 @@ void setup() {
   switch (cause) {
     case ESP_SLEEP_WAKEUP_GPIO: {
       // Which GPIO actually fired? Use the latched wake mask, not the current pin
-      // level — a quick NFC tap is released during boot and would otherwise be
+      // level, a quick NFC tap is released during boot and would otherwise be
       // misread as motion. Fall back to the live level if the mask is empty.
       uint64_t wmask = esp_sleep_get_gpio_wakeup_status();
       bool byButton = (wmask & (1ULL << PIN_BUTTON)) || btnDown();
@@ -776,4 +776,4 @@ void setup() {
   enterDeepSleep();
 }
 
-void loop() { /* unused — see setup() */ }
+void loop() { /* unused, see setup() */ }

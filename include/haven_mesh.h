@@ -3,9 +3,9 @@
  *  --------------------------------------------------------------------------
  *  Common definitions shared by every role in the mesh:
  *
- *      Wearable Node  (src/main.cpp)    — battery, deep-sleep, listens / SOS
- *      Stationary Beacon (src/beacon.cpp) — mains, broadcasts resources, ACKs SOS
- *      Repeater       (src/repeater.cpp)  — mains, re-floods frames to extend range
+ *      Wearable Node  (src/main.cpp), battery, deep-sleep, listens / SOS
+ *      Stationary Beacon (src/beacon.cpp), mains, broadcasts resources, ACKs SOS
+ *      Repeater       (src/repeater.cpp), mains, re-floods frames to extend range
  *
  *  This header is included by EXACTLY ONE source file per PlatformIO env (see
  *  build_src_filter in platformio.ini), so every symbol here uses internal
@@ -16,11 +16,11 @@
  *  ----------------------------------------------------------------------------
  *  Every frame carries a common envelope so any role can validate + route it:
  *
- *      "v"   : protocol version            (int)  — reject mismatched versions
- *      "net" : network magic id            (str)  — reject foreign / junk frames
- *      "type": "update" | "request" | "ack"(str)  — message routing
- *      "id"  : unique message id           (u32)  — dedup + ACK correlation
- *      "ttl" : remaining mesh hops         (int)  — flood loop / storm prevention
+ *      "v"   : protocol version            (int), reject mismatched versions
+ *      "net" : network magic id            (str), reject foreign / junk frames
+ *      "type": "update" | "request" | "ack"(str), message routing
+ *      "id"  : unique message id           (u32), dedup + ACK correlation
+ *      "ttl" : remaining mesh hops         (int), flood loop / storm prevention
  *
  *  type=update  (beacon -> nodes):  + location, beds, food, ts
  *  type=request (node  -> beacons): + user_id, needs, batt
@@ -37,11 +37,11 @@
 // ============================================================================
 
 #define HAVEN_PROTO_VERSION 1            // Bump on any breaking schema change.
-#define HAVEN_NETWORK_ID    "DGNTY"      // DEPRECATED label — frame authenticity is
+#define HAVEN_NETWORK_ID    "DGNTY"      // DEPRECATED label, frame authenticity is
                                            // now enforced by the HMAC in haven_frame.h,
                                            // which replaced this plaintext magic-id.
 
-// ESP-NOW has no channel scanning — ALL devices must share this one channel.
+// ESP-NOW has no channel scanning, ALL devices must share this one channel.
 #define ESPNOW_CHANNEL        1
 
 // ESP-NOW frames cap at 250 bytes; our JSON envelopes fit comfortably under it.
@@ -51,7 +51,7 @@
 // 0 = no relaying; 3 covers a few city blocks of repeaters without storming.
 #define MESH_DEFAULT_TTL      3
 
-// The ESP-NOW broadcast address — heard by every device on the channel,
+// The ESP-NOW broadcast address, heard by every device on the channel,
 // no pairing required.
 static uint8_t BROADCAST_MAC[6] = { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };
 

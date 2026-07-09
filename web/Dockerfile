@@ -1,4 +1,4 @@
-# HAVEN web AI assistant — container image
+# HAVEN web AI assistant, container image
 FROM python:3.12-slim
 
 WORKDIR /app

@@ -1,11 +1,11 @@
 /**********************************************************************************
- *  HAVEN  ::  NFC  (PN532 — Type-4 tag emulation for iPhone)
+ *  HAVEN  ::  NFC  (PN532, Type-4 tag emulation for iPhone)
  *  --------------------------------------------------------------------------
  *  Goal: let an iPhone TAP the watch to read a "digital food-stamp" credential.
  *  Apple does not allow third-party card emulation on the phone, but iPhones DO
  *  read NFC tags in the background. So the watch acts as the TAG: the PN532 is
  *  put into ISO-14443-4 target mode and emulates an NFC Forum Type-4 tag exposing
- *  one NDEF record — a signed URI token. The iPhone reads it and (via a Universal
+ *  one NDEF record, a signed URI token. The iPhone reads it and (via a Universal
  *  Link / app) verifies + redeems the balance server-side.
  *
  *  This is a compact, self-contained PN532 I2C driver (no external NFC library):
@@ -118,7 +118,7 @@ static inline bool nfcBegin() {
 }
 
 // ============================================================================
-//  BUILD THE NDEF FILE  — one URI record from an https token URL.
+//  BUILD THE NDEF FILE, one URI record from an https token URL.
 //  Pass the URL WITHOUT the scheme, e.g. "haven.gov/fs?t=ABC123" (we prepend the
 //  0x04 = "https://" URI prefix that NDEF defines).
 // ============================================================================
@@ -141,7 +141,7 @@ static inline void nfcSetToken(const char *urlNoScheme) {
 }
 
 // ============================================================================
-//  TAG EMULATION  — present the NDEF token until an iPhone reads it or timeout.
+//  TAG EMULATION, present the NDEF token until an iPhone reads it or timeout.
 //  Returns true if the reader completed an NDEF read.
 //  (Uses tgInitAsTarget 0x8C, then tgGetData 0x86 / tgSetData 0x8E for APDUs.)
 // ============================================================================

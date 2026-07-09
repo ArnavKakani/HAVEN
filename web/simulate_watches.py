@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-HAVEN :: fleet simulator — populate the admin dashboard with several moving watches.
+HAVEN :: fleet simulator, populate the admin dashboard with several moving watches.
 
 For demos when you don't have a dozen physical watches. Each fake watch drifts
 around real resource sites (from resources.json), accrues steps, drains battery,
-and occasionally throws a fall or an SOS — so the live map, table, heat layer, and
+and occasionally throws a fall or an SOS, so the live map, table, heat layer, and
 the HAVEN-OPS analyst all have something real-looking to chew on.
 
 Usage:

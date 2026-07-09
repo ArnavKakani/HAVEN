@@ -10,7 +10,7 @@
  *  HOW THE FLOOD WORKS  (controlled flooding, not a routing table)
  *  ----------------------------------------------------------------------------
  *    1. Hear any valid mesh frame (update / request / ack).
- *    2. DEDUP by message id — if we've already relayed this id, drop it. This
+ *    2. DEDUP by message id, if we've already relayed this id, drop it. This
  *       is what stops broadcast storms / infinite loops between repeaters.
  *    3. Decrement TTL. If it hits 0, drop it (bounds how far a frame travels).
  *    4. Re-broadcast the frame with the lowered TTL.
@@ -37,7 +37,7 @@
 void onDataRecv(const uint8_t *mac, const uint8_t *data, int len);
 
 // ============================================================================
-//  RECEIVE — validate, dedup, decrement TTL, re-flood
+//  RECEIVE, validate, dedup, decrement TTL, re-flood
 // ============================================================================
 void onDataRecv(const uint8_t *mac, const uint8_t *data, int len) {
   if (len <= 0 || len >= JSON_DOC_SIZE) return;
@@ -63,13 +63,13 @@ void onDataRecv(const uint8_t *mac, const uint8_t *data, int len) {
   // ---- TTL bound: stop the ripple after MESH_DEFAULT_TTL hops. -------------
   if (ttl <= 1) {
     Serial.print(F("[RELAY] id=")); Serial.print(msgId);
-    Serial.println(F(" TTL expired — dropping."));
+    Serial.println(F(" TTL expired, dropping."));
     return;
   }
 
   // ---- Re-flood with TTL-1. Because ttl lives OUTSIDE the HMAC and the json
   //      payload is byte-for-byte unchanged, we just re-frame the SAME verified
-  //      json with the decremented ttl — no re-signing, no re-serializing. -----
+  //      json with the decremented ttl, no re-signing, no re-serializing. -----
   char out[JSON_DOC_SIZE];
   int outLen = frameBuild(out, sizeof(out), ttl - 1, json);
   if (outLen < 0) return;
@@ -95,7 +95,7 @@ void setup() {
 
   Serial.println();
   Serial.println(F("=================================================="));
-  Serial.println(F("  HAVEN REPEATER (v1) — BOOT"));
+  Serial.println(F("  HAVEN REPEATER (v1), BOOT"));
   Serial.println(F("=================================================="));
 
   WiFi.mode(WIFI_STA);
@@ -118,7 +118,7 @@ void setup() {
   }
 
   esp_now_register_recv_cb(onDataRecv);
-  Serial.println(F("[INIT] Repeater online — flooding valid frames."));
+  Serial.println(F("[INIT] Repeater online, flooding valid frames."));
 }
 
 void loop() {

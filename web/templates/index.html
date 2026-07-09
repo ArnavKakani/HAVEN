@@ -214,7 +214,7 @@ async function send(text){
     const rd=r.body.getReader(), dec=new TextDecoder(); out.classList.remove("typing"); out.textContent="";
     while(true){ const {value,done}=await rd.read(); if(done)break;
       acc+=dec.decode(value,{stream:true}); out.textContent=acc; log.scrollTop=log.scrollHeight; }
-  }catch{ acc="Sorry — I can't reach the assistant right now."; out.textContent=acc; }
+  }catch{ acc="Sorry, I can't reach the assistant right now."; out.textContent=acc; }
   history.push({role:"assistant",content:acc});
   if(speakOn) speak(acc);
 }
@@ -248,7 +248,7 @@ if(SR){
   };
 } else {
   mic.disabled=true; mic.title="Voice input needs Chrome/Edge";
-  mic.onclick=()=>bubble("bot","🎤 Voice input isn't supported in this browser — try Chrome or Edge on a computer.");
+  mic.onclick=()=>bubble("bot","🎤 Voice input isn't supported in this browser, try Chrome or Edge on a computer.");
 }
 
 // ---- init ----------------------------------------------------------------

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HAVEN — Fleet Admin</title>
+<title>HAVEN Fleet Admin</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
       crossorigin=""/>
 <style>
@@ -91,11 +91,11 @@
 
 <section class="grid">
   <div class="box">
-    <h2>Where people are — live map &amp; heat</h2>
+    <h2>Where people are, live map &amp; heat</h2>
     <div id="map"></div>
   </div>
   <div class="box">
-    <h2>HAVEN-OPS — preventative analyst</h2>
+    <h2>HAVEN-OPS, preventative analyst</h2>
     <div class="chat">
       <div class="msgs" id="msgs">
         <div class="m sys">Ask about where people gather, who needs a check-in, or where to stage resources.</div>
@@ -166,7 +166,7 @@ async function tick(){
     $('#c-falls').textContent = s.falls_1h;
     $('#c-sos').textContent = s.sos_1h;
 
-    // table — real (hardware) watches first, then simulated
+    // table: real (hardware) watches first, then simulated
     const sorted = d.watches.slice().sort((a,b)=> (isReal(b)-isReal(a)) || (b.last_seen||0)-(a.last_seen||0));
     const rows = sorted.map(w=>{
       const r = isReal(w);
@@ -181,7 +181,7 @@ async function tick(){
     }).join('');
     $('#rows').innerHTML = rows || '<tr><td colspan="7" class="muted" style="padding:18px">No watches reporting yet…</td></tr>';
 
-    // markers — real watches are bigger with a white ring so they stand out
+    // markers: real watches are bigger with a white ring so they stand out
     const seen = new Set();
     d.watches.forEach(w=>{
       if(w.lat==null||w.lon==null) return;
